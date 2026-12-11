@@ -1,0 +1,60 @@
+digraph ER {
+  rankdir=LR; bgcolor="white"; pad=0.3; nodesep=0.6; ranksep=1.1;
+  node [shape=plaintext, fontname="Liberation Sans", fontsize=12];
+  edge [fontname="Liberation Sans", fontsize=11, color="#1F3A5F", arrowhead=none];
+
+  roles [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#EAF2FB">
+   <TR><TD BGCOLOR="#1F3A5F"><FONT COLOR="white"><B>roles</B></FONT></TD></TR>
+   <TR><TD ALIGN="LEFT"><B>PK</B> id</TD></TR>
+   <TR><TD ALIGN="LEFT">name (único: admin | user)</TD></TR></TABLE>>];
+
+  users [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#EAF2FB">
+   <TR><TD BGCOLOR="#1F3A5F"><FONT COLOR="white"><B>users</B></FONT></TD></TR>
+   <TR><TD ALIGN="LEFT"><B>PK</B> id</TD></TR>
+   <TR><TD ALIGN="LEFT"><B>FK</B> role_id → roles.id</TD></TR>
+   <TR><TD ALIGN="LEFT">name</TD></TR>
+   <TR><TD ALIGN="LEFT">email (único)</TD></TR>
+   <TR><TD ALIGN="LEFT">password_hash (bcrypt)</TD></TR>
+   <TR><TD ALIGN="LEFT">is_active</TD></TR>
+   <TR><TD ALIGN="LEFT">created_at</TD></TR></TABLE>>];
+
+  devices [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#DDF5F3">
+   <TR><TD BGCOLOR="#1BA39C"><FONT COLOR="white"><B>devices</B></FONT></TD></TR>
+   <TR><TD ALIGN="LEFT"><B>PK</B> id</TD></TR>
+   <TR><TD ALIGN="LEFT"><B>FK</B> owner_id → users.id</TD></TR>
+   <TR><TD ALIGN="LEFT">name (único por dueño)</TD></TR>
+   <TR><TD ALIGN="LEFT">location</TD></TR>
+   <TR><TD ALIGN="LEFT">tb_device_id</TD></TR>
+   <TR><TD ALIGN="LEFT">last_state / open_event_id</TD></TR>
+   <TR><TD ALIGN="LEFT">created_at</TD></TR></TABLE>>];
+
+  leak_events [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#ECE9FC">
+   <TR><TD BGCOLOR="#6C5CE7"><FONT COLOR="white"><B>leak_events</B> (bitácora)</FONT></TD></TR>
+   <TR><TD ALIGN="LEFT"><B>PK</B> id</TD></TR>
+   <TR><TD ALIGN="LEFT"><B>FK</B> device_id → devices.id</TD></TR>
+   <TR><TD ALIGN="LEFT"><B>FK</B> created_by → users.id (nulo)</TD></TR>
+   <TR><TD ALIGN="LEFT">kind: fuga | valvula | emergencia | nota</TD></TR>
+   <TR><TD ALIGN="LEFT">title, description</TD></TR>
+   <TR><TD ALIGN="LEFT">severity: info | warning | critical</TD></TR>
+   <TR><TD ALIGN="LEFT">source: manual | auto</TD></TR>
+   <TR><TD ALIGN="LEFT">started_at, ended_at, duration_s</TD></TR></TABLE>>];
+
+  valve_commands [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#ECE9FC">
+   <TR><TD BGCOLOR="#6C5CE7"><FONT COLOR="white"><B>valve_commands</B></FONT></TD></TR>
+   <TR><TD ALIGN="LEFT"><B>PK</B> id</TD></TR>
+   <TR><TD ALIGN="LEFT"><B>FK</B> device_id → devices.id</TD></TR>
+   <TR><TD ALIGN="LEFT"><B>FK</B> user_id → users.id</TD></TR>
+   <TR><TD ALIGN="LEFT">method, value, success</TD></TR>
+   <TR><TD ALIGN="LEFT">created_at</TD></TR></TABLE>>];
+
+  revoked_tokens [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#F3F3F3">
+   <TR><TD BGCOLOR="#666666"><FONT COLOR="white"><B>revoked_tokens</B></FONT></TD></TR>
+   <TR><TD ALIGN="LEFT"><B>PK</B> jti</TD></TR>
+   <TR><TD ALIGN="LEFT">expires_at</TD></TR></TABLE>>];
+
+  roles -> users [label="1 : N", arrowhead=crow, arrowtail=tee, dir=both];
+  users -> devices [label="1 : N", arrowhead=crow, arrowtail=tee, dir=both];
+  devices -> leak_events [label="1 : N", arrowhead=crow, arrowtail=tee, dir=both];
+  devices -> valve_commands [label="1 : N", arrowhead=crow, arrowtail=tee, dir=both];
+  users -> valve_commands [label="1 : N", arrowhead=crow, arrowtail=tee, dir=both, style=dashed];
+}

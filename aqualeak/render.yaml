@@ -1,0 +1,33 @@
+# Despliegue en Render: un solo servicio web (API + página) y una base PostgreSQL.
+services:
+  - type: web
+    name: aqualeak
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: DATABASE_URL
+        fromDatabase:
+          name: aqualeak-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: TB_API_KEY
+        sync: false
+      - key: TB_BASE_URL
+        value: https://thingsboard.cloud
+      - key: CORS_ORIGINS
+        value: "*"
+
+databases:
+  - name: aqualeak-db
+    plan: free
