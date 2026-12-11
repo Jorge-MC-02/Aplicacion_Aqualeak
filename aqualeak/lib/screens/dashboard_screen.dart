@@ -32,8 +32,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   // y tu API key de usuario (Perfil > Security > API keys).
   static const String _tbBaseUrl = 'https://thingsboard.cloud';
   static const String _tbDeviceId = 'dd958760-dc98-11f1-8cd9-6b9990469fa2';
-  static const String _tbApiKey =
-      'tb_UYLiiKgoG4XRJ-3HF1F3v__hwDlFedHriUUyGAA3HD6ojddQCoJqJEnhfX7j0KMTC95J9Z0c7WCXIqhthi6n9A';
+  static const String _tbApiKey = 'TU_API_KEY_AQUALEAK'; // Reemplaza con tu API key real 
   static const String _appVersion = 'v1.2.0 • SCADA Mobile';
 
   final ThingsBoardService _tbService = ThingsBoardService(
